@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
+import { headingsPlugin, listsPlugin, markdownShortcutPlugin, MDXEditor, quotePlugin } from '@mdxeditor/editor'
+import '@mdxeditor/editor/style.css'
 import './App.css'
 
 function App() {
-  const [text, setText] = useState("")
+  const editorRef = useRef(null)
   const [fileHandle, setFileHandle] = useState(null)
 
   async function openFile() {
@@ -10,24 +12,20 @@ function App() {
     setFileHandle(handle)
     const fileData = await handle.getFile()
     const fileText = await fileData.text()
-    setText(fileText)
+    editorRef.current.setMarkdown(fileText)
   }
 
-  useEffect(() => {
-    async function saveFile() {
-      const stream = await fileHandle.createWritable()
-      await stream.write(text)
-      await stream.close()
-    }
-
-    saveFile()
-  }, [fileHandle, text])
+  async function saveFile() {
+    const stream = await fileHandle.createWritable()
+    await stream.write(editorRef.current.getMarkdown())
+    await stream.close()
+  }
 
   return (
     <>
       <div>
         <button onClick={() => { openFile() }}>Open file</button>
-        <textarea value={text} onChange={(e) => { setText(e.target.value) }} />
+        <MDXEditor ref={editorRef} markdown="" onChange={saveFile} plugins={[headingsPlugin(), listsPlugin(), quotePlugin(), markdownShortcutPlugin() ]}/>
       </div>
     </>
   )
