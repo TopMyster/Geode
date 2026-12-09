@@ -25,7 +25,7 @@ function App() {
     <>
       <div>
         <button onClick={() => { openFile() }}>Open file</button>
-        <MDXEditor ref={editorRef} markdown="" onChange={saveFile} plugins={[headingsPlugin(), listsPlugin(), quotePlugin(), markdownShortcutPlugin() ]}/>
+        <MDXEditor ref={editorRef} markdown="" onChange={saveFile} plugins={[headingsPlugin(), listsPlugin(), quotePlugin(), markdownShortcutPlugin() ]} contentEditableClassName="markdown-text"/>
       </div>
     </>
   )
